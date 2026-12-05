@@ -16,9 +16,9 @@ describe("ready", () => {
         await request(createApp()).get("/ready").expect(503).expect({ status: "unavailable" });
     });
     it("returns 200 and { status: 'ready' } if the pool works", async () => {
-        await request(createApp(workingPool)).get("/ready").expect(200).expect({ status: "ready" });
+        await request(createApp({ pool: workingPool })).get("/ready").expect(200).expect({ status: "ready" });
     });
     it("returns 503 and { status: 'unavailable' } if the pool fails", async () => {
-        await request(createApp(brokenPool)).get("/ready").expect(503).expect({ status: "unavailable" });
+        await request(createApp({ pool: brokenPool })).get("/ready").expect(503).expect({ status: "unavailable" });
     });
 });
