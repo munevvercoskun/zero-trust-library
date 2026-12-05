@@ -3,12 +3,16 @@
 // SIGINT: sent by Ctrl+C during local development.
 
 import {createApp} from './app.js';
-import {pool} from './db.js';
+import { createUser } from './users.js';
+import { pool } from './db.js';
 import {config} from './config.js';
 
 
 
-const app = createApp(pool);
+const app = createApp({
+    pool,
+    users: { createUser: (user) => createUser(pool, user) },
+});
 
 
 const server = app.listen(config.port, () => {

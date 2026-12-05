@@ -11,9 +11,11 @@ export type UserForLogin = {
 };
 
 
+export type NewUser = { email: string; name: string; passwordHash: string };
+
 
 //adds a user, and tells you whether it was actually created
-export async function createUser(pool: Pool, user: { email: string; name: string; passwordHash: string }): Promise<boolean>{
+export async function createUser(pool: Pool, user: NewUser): Promise<boolean>{
     const query = `
         INSERT INTO users (email, name, password_hash)
         VALUES ($1, $2, $3)
