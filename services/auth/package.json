@@ -11,8 +11,9 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "migrate": "node --env-file=../../.env node_modules/node-pg-migrate/bin/node-pg-migrate.js --migrations-dir migrations --migration-file-language sql --migrations-schema migrations --database-url-var AUTH_MIGRATION_DB_URL"
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test:db": "node --env-file-if-exists=../../.env node_modules/vitest/vitest.mjs run test/db",
+    "migrate": "node --env-file-if-exists=../../.env node_modules/node-pg-migrate/bin/node-pg-migrate.js --migrations-dir migrations --migration-file-language sql --migrations-schema migrations --database-url-var AUTH_MIGRATION_DB_URL"
   },
   "overrides": {
     "glob": "^14.0.3"
