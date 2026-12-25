@@ -6,6 +6,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { createUser, findUserByEmail } from "../../src/users.js";
 
 const url = process.env.AUTH_TEST_DB_URL;
+// CI must never skip these silently. GitHub Actions sets CI=true.
+if (process.env.CI && !url) throw new Error("AUTH_TEST_DB_URL must be set in CI");
 const HASH = "$argon2id$v=19$m=65536,t=3,p=4$dGVzdA$dGVzdA";
 
 function testEmail() { //a new random email for every test, so tests never collide with each other or with your own data
