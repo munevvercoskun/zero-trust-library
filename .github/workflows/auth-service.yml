@@ -9,14 +9,36 @@ on:
   pull_request:
 
 permissions:
-  contents: read # The job's token can only read the repository contents
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: services/auth
+
+    # Throwaway database that exists only while this job runs.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci-superuser-password
+          POSTGRES_DB: auth
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # CI-only values. The container is deleted when the job ends.
+    env:
+      AUTH_MIGRATION_DB_URL: postgres://auth_owner:ci-owner-password@localhost:5432/auth
+      AUTH_TEST_DB_URL: postgres://auth_app:ci-app-password@localhost:5432/auth
+
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,9 +47,22 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-          cache: "npm"
+          cache: npm
           cache-dependency-path: services/auth/package-lock.json
-      - run: npm ci #not npm install, because this installs exactly what is in package-lock.json, which is what we want for CI.
+
+      - name: Create database roles
+        working-directory: .
+        run: sh infra/db/auth-init.sh
+        env:
+          PGHOST: localhost
+          PGPASSWORD: ci-superuser-password
+          POSTGRES_USER: postgres
+          POSTGRES_DB: auth
+          AUTH_DB_OWNER_PASSWORD: ci-owner-password
+          AUTH_DB_PASSWORD: ci-app-password
+
+      - run: npm ci
       - run: npm run typecheck
+      - run: npm run migrate up
       - run: npm test
       - run: npm audit --audit-level=moderate

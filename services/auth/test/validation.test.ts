@@ -14,7 +14,7 @@ const validUser = {
 
 //request validation with body.error.message mentioning
 describe("request validation", () => {
-  it("rejects an unexpeced role field", async () => {
+  it("rejects an unexpected role field", async () => {
     const res = await request(createApp())
       .post("/api/auth/register")
       .send({ ...validUser, role:"admin"});
@@ -33,8 +33,8 @@ describe("request validation", () => {
     expect(res.body.error.message).toContain("password");
   });
 
-  //The route doesn't exists
-  it("route doesn't exists", async () => {
+  //The route doesn't exist
+  it("route doesn't exist", async () => {
     const res = await request(createApp())
       .post("/api/nope").send({})
 
