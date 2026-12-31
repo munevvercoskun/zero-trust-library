@@ -16,7 +16,7 @@
     "migrate": "node --env-file-if-exists=../../.env node_modules/node-pg-migrate/bin/node-pg-migrate.js --migrations-dir migrations --migration-file-language sql --migrations-schema migrations --database-url-var AUTH_MIGRATION_DB_URL"
   },
   "overrides": {
-    "glob": "^14.0.3"
+    "glob": "^15.0.14"
   },
   "keywords": [],
   "author": "",
