@@ -6,8 +6,11 @@ import {createApp} from './app.js';
 import { createUser } from './users.js';
 import { pool } from './db.js';
 import {config} from './config.js';
+import { loadPrivateKey } from "./tokens.js";
 
 
+// Fails fast: no valid signing key, no running service.
+const privateKey = loadPrivateKey(config.jwtPrivateKeyFile);
 
 const app = createApp({
     pool,
